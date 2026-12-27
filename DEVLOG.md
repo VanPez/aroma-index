@@ -1,6 +1,6 @@
 # Aroma Molecule Index — work log
 
-A running record of what got built and why. Project: **VanPez/aroma-index** — an open, hand-curated index of common aroma molecules, proposed as a public-good DeSci proof-of-concept for GenesisL1's **MOLNFT** protocol. Live at https://vanpez.github.io/aroma-index/
+A running record of what got built and why. Project: **VanPez/aroma-index** — an open index of common aroma molecules (its odour descriptors, families and note tiers are AI-generated; older entries below that say "hand-curated" or "original curation" are wrong on this, see `reports/descriptor-crosscheck.md`), proposed as a public-good DeSci proof-of-concept for GenesisL1's **MOLNFT** protocol. Live at https://vanpez.github.io/aroma-index/
 
 Times are UTC. Commit hashes in parentheses. Newest first.
 

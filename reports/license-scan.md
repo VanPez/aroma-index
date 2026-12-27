@@ -5,7 +5,8 @@
 ## Why this scan exists
 
 The pilot mint of 95 molecules needs **no third-party licence**: its structures are public-domain PubChem
-facts and its note tiers, families and descriptors are original curation. This scan only concerns the
+facts, and its note tiers, families and descriptors, which were AI-generated and not taken from any dataset, are not
+minted (corrected 2026-12-27; this line used to call them original curation). This scan only concerns the
 **scale-up** — going from 99 to a few thousand molecules by adopting an existing odour dataset.
 
 The constraint that drives everything: **MOLNFTs are standard, transferable ERC-721s** (confirmed by
@@ -84,13 +85,14 @@ only descriptor-bearing set in this scan that permits commercial use outright. T
 
 Select the molecule set from a licence-clean list (FDA/EAFUS, FEMA numbers as identifiers, PubChem, or
 simply perfumery domain knowledge as already done for the 99), then write the odour descriptors as
-original curation — exactly the method that makes the 95-molecule pilot licence-free today.
+original curation. (Corrected 2026-12-27: this is *not* how the pilot was made. Its descriptors were AI-generated; the
+pilot mint is licence-free because it carries only PubChem facts and computed fields.)
 
 Why this beats option 1 despite being more work:
 
 - **It scales without ever re-opening the licence question.** Every future addition stays clean.
-- **It's the honest version of the project's own claim.** The index is already positioned as *hand-curated*;
-  its value is the curation, not a re-hosted third-party table.
+- **It's the honest version of the project's own claim.** The index was positioned as *hand-curated* when this was
+  written, which was not accurate (see `descriptor-crosscheck.md`); real curation would make it so. Its value is the curation, not a re-hosted third-party table.
 - **It sidesteps the compilation right**, because the selection is ours.
 - It keeps faith with the Pyrfume outreach — no workaround that would embarrass the good-faith ask to Rick.
 

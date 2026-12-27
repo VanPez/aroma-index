@@ -33,8 +33,8 @@ erc=[]                # ERC-721 tokenURI render (reference)
 for i,r in enumerate(sorted(mintable,key=lambda x:(x["note"]!="top",x["note"]!="heart",x["mw"] or 0)),start=1):
     # ON-TOKEN SCHEMA — deliberately excludes the interpretive layer.
     #
-    # note / family / descriptors are NOT minted. They are maintainer judgement or
-    # AI-generated curation with no traceable provenance (see reports/descriptor-crosscheck.md:
+    # note / family / descriptors are NOT minted. They are
+    # AI-generated, with no traceable provenance (see reports/descriptor-crosscheck.md:
     # 37 of 95 have no independent source and never will). Tokens are immutable; an
     # unverifiable claim baked into one is permanent. They stay on the site, where they
     # are labelled and correctable.
