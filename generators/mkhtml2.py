@@ -23,6 +23,11 @@ def _fmt_vp(v):
 vpmed = " → ".join(_fmt_vp(_median([r['vp_pa'] for r in rows
                                     if r['note']==t and r.get('vp_pa') is not None]))
                    for t in ("top","heart","base"))
+# How often the computed volatility_band (data/VOLATILITY_BAND.md: MW <150 light, <200 medium,
+# else heavy) lands on the assigned tier. Computed here for the same reason as vpmed.
+def _band_tier(mw): return "top" if mw<150 else "heart" if mw<200 else "base"
+_known=[r for r in rows if r['mw'] is not None]
+BAND_PCT=round(100*sum(_band_tier(r['mw'])==r['note'] for r in _known)/len(_known))
 def cell_mw(r): return f"{r['mw']:.2f}" if r['mw'] is not None else '<span class="verify">—</span>'
 def cell_bp(r):
     b=r.get("bp_c")
@@ -56,17 +61,20 @@ for t in ("top","heart","base"):
     sec+=f"""<div class="tier" style="--tc:{color};--tbg:{bg}"><div class="tier-head">
     <span class="pill">{label} NOTES</span>
     <span class="tier-meta">{s['n']} molecules · MW {s['mw_min']:.0f}–{s['mw_max']:.0f} (avg {s['mw_mean']:.0f}) · {blurb}</span></div>
-    <div class="scroll"><table><thead><tr><th>Molecule</th><th>CAS</th><th>Formula</th><th>MW</th><th title="normal boiling point, °C (PubChem; ~ = estimated)">BP °C</th><th title="vapor pressure at 25°C (experimental where available, else estimated from BP)">VP · 25°C</th><th>Family</th><th>Odor descriptors · source</th></tr></thead>
+    <div class="scroll"><table><colgroup><col class="c-mol"><col class="c-cas"><col class="c-for"><col class="c-mw"><col class="c-bp"><col class="c-vp"><col class="c-fam"><col class="c-desc"></colgroup><thead><tr><th>Molecule</th><th>CAS</th><th>Formula</th><th>MW</th><th title="normal boiling point, °C (PubChem; ~ = estimated)">BP °C</th><th title="vapor pressure at 25°C (experimental where available, else estimated from BP)">VP · 25°C</th><th>Family</th><th>Odor descriptors · source</th></tr></thead>
     <tbody>{rows_for(t)}</tbody></table></div></div>"""
 H=f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GenesisL1 — Aroma Molecule Index (v3 MolNFT prototype)</title><style>
  :root{{--paper:#f5f7f9;--card:#fff;--ink:#07111d;--mut:#687383;--faint:#718196;--line:#dce4ee;--line-strong:rgba(29,52,78,.3);
    --blue:#245cff;--blue-deep:#1647d9;--blue-pale:#eef3ff;--amber:#9a6a14;--amber-pale:#fdf6e9;
    --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
-   --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--shadow:0 18px 50px rgba(28,60,98,.067)}}
+   --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;--shadow:0 18px 50px rgba(28,60,98,.067);
+   /* Page width. 1280 was the family default for text pages; this is a wide data table,
+      so it follows the l1-liquidity precedent instead. Change in ONE place. */
+   --page:2200px}}
  *{{box-sizing:border-box}}body{{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 var(--sans);-webkit-font-smoothing:antialiased}}
  .topbar{{position:sticky;top:0;z-index:5;min-height:72px;border-bottom:1px solid rgba(7,17,29,.1);background:rgba(255,255,255,.94);backdrop-filter:blur(6px)}}
- .topbar-in{{max-width:1280px;margin:0 auto;padding:10px 28px;min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}}
+ .topbar-in{{max-width:var(--page);margin:0 auto;padding:10px 28px;min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}}
  .brand{{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit}}
  .glyph{{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:#fff;border:1px solid var(--line-strong);overflow:hidden}}
  .glyph img{{width:23px;height:23px}} .wordmark b{{font-size:16px;font-weight:700;letter-spacing:-.01em;display:block}}
@@ -75,11 +83,11 @@ H=f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="vie
  .nav a:hover{{background:rgba(7,17,29,.05);color:var(--ink)}} .nav a.active{{background:var(--blue);color:#fff}}
  .badge{{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;padding:5px 10px;border:1px solid var(--line-strong);color:var(--mut);background:#fff}}
  .badge.proto{{color:var(--amber);border-color:rgba(154,106,20,.45);background:var(--amber-pale)}}
- .wrap{{max-width:1280px;margin:0 auto;padding:0 28px 64px}} .hero{{margin:26px 0}}
+ .wrap{{max-width:var(--page);margin:0 auto;padding:0 28px 64px}} .hero{{margin:26px 0}}
  .lab{{display:flex;align-items:center;gap:10px;color:var(--mut);font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.14em}}
  .dash{{width:18px;height:2px;background:var(--blue)}} h1{{font-size:34px;letter-spacing:-.02em;margin:10px 0 6px;font-weight:700}}
  .sub{{color:var(--mut);font-size:15px;max-width:82ch}}
- .stats{{display:grid;grid-template-columns:repeat(3,1fr);margin:22px 0;background:#fff;border:1px solid var(--line-strong);box-shadow:var(--shadow)}}
+ .stats{{display:grid;grid-template-columns:repeat(4,1fr);margin:22px 0;background:#fff;border:1px solid var(--line-strong);box-shadow:var(--shadow)}}
  .stat{{padding:15px 18px}}.stat+.stat{{border-left:1px solid var(--line)}}
  .stat .k{{color:var(--mut);font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.1em}}
  .stat .v{{font-family:var(--mono);font-size:20px;font-weight:500;margin-top:5px}}
@@ -94,7 +102,11 @@ H=f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="vie
  .tier-head{{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap;background:var(--tbg)}}
  .pill{{font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.08em;color:var(--tc);border:1px solid var(--tc);padding:3px 10px;border-radius:999px}}
  .tier-meta{{color:var(--mut);font-family:var(--mono);font-size:11px}} .scroll{{overflow-x:auto}}
- table{{width:100%;border-collapse:collapse;min-width:960px}} th,td{{text-align:left;padding:9px 18px;font-size:13.5px;vertical-align:top}}
+ table{{width:100%;border-collapse:collapse;min-width:960px;table-layout:fixed}}
+ /* One geometry for all three tier tables. Percentages sum to 100. */
+ col.c-mol{{width:19%}} col.c-cas{{width:9%}} col.c-for{{width:9%}} col.c-mw{{width:6%}}
+ col.c-bp{{width:6%}} col.c-vp{{width:9%}} col.c-fam{{width:12%}} col.c-desc{{width:30%}}
+ th{{white-space:nowrap}} th,td{{text-align:left;padding:9px 18px;font-size:13.5px;vertical-align:top}}
  th{{color:var(--mut);font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.09em;font-weight:500;border-bottom:1px solid var(--line)}}
  th:nth-child(4),th:nth-child(5){{text-align:right}} tbody tr{{border-top:1px solid var(--line)}} tbody tr:first-child{{border-top:0}} tbody tr:hover{{background:#f5f8fc}}
  td.vp{{white-space:nowrap;font-size:12.5px}} .vpest{{color:var(--faint);font-style:italic}}
@@ -113,6 +125,7 @@ H=f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="vie
  .v3d-meta .pc:hover{{background:var(--blue-pale)}}
  .verify{{font-family:var(--mono);font-size:10px;color:var(--amber);background:var(--amber-pale);border:1px solid rgba(154,106,20,.35);padding:1px 6px}}
  .foot{{color:var(--mut);font-size:12.5px;margin-top:26px;line-height:1.8;border-top:1px solid var(--line);padding-top:16px}} .foot a{{color:var(--blue);text-decoration:none}}
+ @media(max-width:1000px){{.stats{{grid-template-columns:repeat(2,1fr)}}}}
  @media(max-width:640px){{.stats{{grid-template-columns:1fr}}.stat+.stat{{border-left:0;border-top:1px solid var(--line)}}.topbar-in,.wrap{{padding-left:16px;padding-right:16px}}h1{{font-size:26px}}.search{{position:static;flex-wrap:wrap}}}}
 __RESOLVER_CSS__
 </style></head><body>
@@ -124,13 +137,14 @@ __RESOLVER_CSS__
   <span class="badge proto">◐ v3 prototype · {N} molecules · MolNFT resolver</span></div></header>
 <div class="wrap"><div class="hero">
   <div class="lab"><span class="dash"></span> DeSci · MOLNFT domain concept</div>
-  <h1>The common aroma molecules, by volatility</h1>
-  <div class="sub">A curated, open index of widely-used fragrance chemicals — grouped into <b>top</b>, <b>heart</b> and <b>base</b> notes by how fast they evaporate. Smaller/lighter molecules flash off first (top); the largest linger for hours (base). Naturals are represented by their signature molecule (e.g. black pepper → rotundone, vetiver → khusimol). Proposed as a public-good extension of GenesisL1's <b>MOLNFT</b> molecular corpus. Each row shows boiling point and vapor pressure at 25°C — the physical measures of volatility behind the note tiers (they fall as you go down the list). <b>Click any molecule</b> for its interactive 3D structure and public-domain identifiers (PubChem CID · InChIKey · SMILES). The optional <b>MolNFT resolver</b> below can prepare mock IPFS/on-chain links or read an existing token directly from a GenesisL1 EVM JSON-RPC endpoint.</div></div>
+  <h1>The common aroma molecules, by perfumery note</h1>
+  <div class="sub">A curated, open index of widely-used fragrance chemicals, grouped into the perfumer's <b>top</b>, <b>heart</b> and <b>base</b> notes. Those tiers are an <b>AI-generated judgement</b>, not a calculation — see the caveat below. Naturals are represented by their signature molecule (e.g. black pepper → rotundone, vetiver → khusimol). Proposed as a public-good extension of GenesisL1's <b>MOLNFT</b> molecular corpus. Each row shows boiling point and vapor pressure at 25°C, the measured physical quantities. <b>Click any molecule</b> for its interactive 3D structure and public-domain identifiers (PubChem CID · InChIKey · SMILES). The optional <b>MolNFT resolver</b> below can prepare mock IPFS/on-chain links or read an existing token directly from a GenesisL1 EVM JSON-RPC endpoint.</div></div>
   <div class="stats">
     <div class="stat"><div class="k">Molecules (v2)</div><div class="v">{N}</div></div>
-    <div class="stat"><div class="k">Note tiers</div><div class="v">top · heart · base</div></div>
-    <div class="stat"><div class="k">Avg MW rises with tier</div><div class="v">{stats['top']['mw_mean']:.0f} → {stats['heart']['mw_mean']:.0f} → {stats['base']['mw_mean']:.0f}</div></div></div>
-  <div class="note"><b>The volatility principle, visible in the data:</b> vapor pressure (the <b>VP · 25°C</b> column) falls steeply from top to base notes — median {vpmed} — while boiling point and molecular weight climb. Vapor pressure is the true physical driver of the perfumer's pyramid; MW is a convenient proxy for it.</div>
+    <div class="stat"><div class="k">Note tiers · AI-generated</div><div class="v">top · heart · base</div></div>
+    <div class="stat"><div class="k">Avg MW rises with tier</div><div class="v">{stats['top']['mw_mean']:.0f} → {stats['heart']['mw_mean']:.0f} → {stats['base']['mw_mean']:.0f}</div></div>
+    <div class="stat"><div class="k">Computed band agrees</div><div class="v">{BAND_PCT}%</div></div></div>
+  <div class="note"><b>The gradient is real; the tier is still a judgement.</b> Vapor pressure (the <b>VP · 25°C</b> column) does fall steeply from top to base — median {vpmed} — while boiling point and molecular weight climb. But that trend holds <i>in aggregate</i> and does not determine any individual assignment. A purely computed <code>volatility_band</code> (light &lt;150 · medium &lt;200 · heavy, by MW) reproduces the assigned tier for only <b>{BAND_PCT}%</b> of these molecules, and the gap cannot be closed: linalool and geraniol have the same formula and the same mass yet sit in different tiers, because a primary alcohol hydrogen-bonds and lingers where a tertiary one does not. <b>The ~{100-BAND_PCT}% where they disagree rests on the assigned tiers, which no external source confirms.</b> Method in <a href="https://github.com/VanPez/aroma-index/blob/main/data/VOLATILITY_BAND.md" target="_blank" rel="noopener">VOLATILITY_BAND.md</a>.</div>
 __RESOLVER_SECTION__
   <div class="search"><span class="field"><span class="ico">⌕</span><input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search molecule, family, or odour — e.g. rose, woody, citrus, C10H16…"></span><span class="count" id="count"></span></div>
   {sec}

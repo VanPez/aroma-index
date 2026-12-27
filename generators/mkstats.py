@@ -4,7 +4,7 @@
 # so it must be regenerated whenever rows2.json changes — otherwise the
 # headline numbers silently drift from the table below them.
 # Means/min/max are over molecules that HAVE an mw; n is the full tier count.
-import json
+import json, math
 
 rows = json.load(open("rows2.json"))
 stats = {}
@@ -15,7 +15,7 @@ for t in ("top", "heart", "base"):
         "n": len(grp),
         "mw_min": min(mws),
         "mw_max": max(mws),
-        "mw_mean": sum(mws) / len(mws),
+        "mw_mean": math.fsum(mws) / len(mws)   # exact sum: same digits on every Python version,
     }
     print(f"{t:6} n={len(grp):3}  mw known={len(mws):3}  "
           f"min={stats[t]['mw_min']:.2f} max={stats[t]['mw_max']:.2f} "
